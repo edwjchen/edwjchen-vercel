@@ -274,8 +274,9 @@ function openHelp(){
   openSheet('Connect Instagram',`
     <div class="fld"><span class="lab">iPhone (one-time setup)</span><ol class="steps">
       <li>Open the <b>Shortcuts</b> app (search for it, or get it free from the App Store). Tap <b>+</b>.</li>
-      <li>Search actions for <b>URL Encode</b> and add it.</li>
-      <li>Add <b>Open URLs</b>. In its URL type <code>${esc(base)}</code> then tap <b>URL Encoded Text</b> above the keyboard.</li>
+      <li>Search actions for <b>URL Encode</b> and add it (input: Shortcut Input).</li>
+      <li>Add a <b>Text</b> action. Type <code>${esc(base)}</code> then tap <b>URL Encoded Text</b> above the keyboard so it sits right after the <code>=</code>.</li>
+      <li>Add <b>Open URLs</b>. It should read "Open Text".</li>
       <li>Name it "Save to practice log", tap <b>(i)</b>, turn on <b>Show in Share Sheet</b>.</li>
       <li>In Instagram: share arrow, then <b>More</b>, then your Shortcut.</li></ol>
       <button class="btn alt small" type="button" id="copyBase">Copy the link for step 3</button></div>
