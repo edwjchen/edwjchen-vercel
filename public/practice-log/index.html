@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cardboard practice log</title>
+<meta name="theme-color" content="#c9a06a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a b-boy's practice notebook: direct, physical, no fuss.
+   IDEA: the cardboard square you practise on, with gaffer-tape labels and a red sticker for "next up".
+   PICTURE: the log itself: tape-labelled cards on kraft, an embedded reel when you open one.
+   COLOUR and TYPE: kraft #c9a06a ground, gaffer black, sticker red #e23a1f; Archivo Black titles, Archivo body.
+   LAYOUT: thin header with the stats, filter row, card grid; a bottom sheet for capture and detail. */
+:root{color-scheme:light dark;--bg:light-dark(#c9a06a,#211a12);--card:light-dark(#f6ecdc,#2f261b);--ink:light-dark(#17130e,#f3e7d3);--mute:light-dark(#5b4a33,#bfae92);--tape:light-dark(#17130e,#e2c08c);--tapeink:light-dark(#f3e7d3,#17130e);--red:#e23a1f;--line:light-dark(#d8c4a2,#4a3d2c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;background:repeating-linear-gradient(90deg,transparent 0 7px,rgba(0,0,0,.12) 7px 8px)}
+h1,h2,h3{font-family:"Archivo Black",Archivo,sans-serif;font-weight:400;margin:0;line-height:1.05;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px);position:relative}
+header{padding:calc(18px + env(safe-area-inset-top)) 0 10px}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(32px,6vw,52px)}
+h1 span{background:var(--tape);color:var(--tapeink);padding:0 .18em;display:inline-block;transform:rotate(-1.2deg)}
+.stats{display:flex;gap:18px;flex-wrap:wrap}
+.stat b{display:block;font:400 28px/1 "Archivo Black",sans-serif}
+.stat small{color:var(--mute);font-size:13px}
+.add{display:flex;gap:8px;margin:16px 0 6px}
+.add input{flex:1;height:48px;border:2px solid var(--tape);border-radius:4px;padding:0 12px;background:var(--card);font-size:16px}
+.btn{height:44px;padding:0 16px;border:2px solid var(--tape);background:var(--tape);color:var(--tapeink);border-radius:4px;font-weight:700;white-space:nowrap}
+.add .btn{height:48px}
+.btn.alt{background:transparent;color:var(--ink)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.hint{font-size:13px;color:var(--mute);margin:0}
+.hint a{color:inherit}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.filters input,.filters select{height:44px;border:2px solid var(--line);border-radius:4px;background:var(--card);padding:0 10px;font-size:16px}
+.filters input{flex:1 1 220px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px}
+.chip{flex:none;height:36px;padding:0 12px;border-radius:18px;border:2px solid var(--tape);background:transparent;font-size:14px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--tape);color:var(--tapeink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px;padding-bottom:48px}
+.card{background:var(--card);border-radius:3px;padding:16px 16px 14px;position:relative;box-shadow:0 2px 0 rgba(0,0,0,.18),0 10px 24px -14px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:8px;text-align:left;border:0;width:100%}
+.card .tape{position:absolute;top:-9px;left:14px;background:var(--tape);color:var(--tapeink);font-size:12px;font-weight:700;padding:2px 8px;transform:rotate(-2deg)}
+.card h3{font-size:20px;margin-top:6px;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mute)}
+.tags{display:flex;flex-wrap:wrap;gap:4px}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:3px;padding:1px 6px}
+.dots{letter-spacing:2px;color:var(--red)}
+.status{position:absolute;top:10px;right:10px;font-size:12px;font-weight:700;border-radius:12px;padding:2px 8px;border:2px solid currentColor}
+.s-next{background:var(--red);border-color:var(--red);color:#fff}
+.s-got{color:var(--mute)}
+.thumb{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:2px;background:var(--line)}
+.empty{grid-column:1/-1;background:var(--card);padding:28px;border-radius:3px;max-width:560px}
+.empty h2{font-size:28px;margin-bottom:8px}
+.empty ol{padding-left:20px;margin:8px 0 0}
+dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:min(680px,100vw);max-height:92vh;border-radius:10px 10px 0 0;margin:auto auto 0;box-shadow:0 -10px 40px rgba(0,0,0,.4)}
+@media(min-width:700px){dialog{margin:auto;border-radius:6px}}
+dialog::backdrop{background:rgba(20,14,8,.55)}
+.sheet{padding:20px max(4vw,16px) calc(20px + env(safe-area-inset-bottom));display:grid;gap:14px}
+.sheet h2{font-size:26px;padding-right:48px}
+.x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;background:transparent;font-size:26px}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.sheet input,.sheet select,.sheet textarea{border:2px solid var(--line);border-radius:4px;background:var(--bg);background:color-mix(in srgb,var(--card) 70%,var(--bg));padding:10px;font-size:16px;font-weight:400;width:100%}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.row.wide{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1 0 auto;padding:0 12px;min-height:44px;border:2px solid var(--tape);background:transparent;border-radius:4px;font-weight:600;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--tape);color:var(--tapeink)}
+.embed{width:100%;aspect-ratio:9/14;max-height:62vh;border:0;border-radius:4px;background:#000}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.log{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:14px}
+.log li{border-left:3px solid var(--red);padding-left:8px}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--tape);color:var(--tapeink);padding:10px 14px;border-radius:6px;display:flex;gap:12px;align-items:center;z-index:9;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.toast button{background:none;border:0;color:var(--red);font-weight:700;min-height:32px}
+.toast[hidden]{display:none}
+details{background:var(--card);border-radius:3px;padding:10px 14px;margin-bottom:24px}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+@media(max-width:600px){.add{flex-wrap:wrap}.add .btn{flex:1}}
+@media(prefers-reduced-motion:no-preference){.card{transition:transform .15s}.card:hover{transform:rotate(-.4deg) translateY(-2px)}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="top">
+    <h1>Practice <span>log</span></h1>
+    <div class="stats" id="stats"></div>
+  </div>
+  <form class="add" id="addForm">
+    <input id="addUrl" type="url" inputmode="url" placeholder="Instagram reel link" aria-label="Instagram reel link" autocomplete="off">
+    <button class="btn" type="submit">Add reel</button>
+  </form>
+  <p class="hint">Best way in: share a reel from Instagram straight to this app. <a href="#setup">How to set that up</a></p>
+</header>
+<main class="wrap">
+  <div class="filters">
+    <input id="q" type="search" placeholder="Search moves, notes, creators" aria-label="Search">
+    <select id="fStatus" aria-label="Status"><option value="">Any status</option></select>
+    <select id="fDiff" aria-label="Difficulty"><option value="">Any level</option><option value="1">Level 1</option><option value="2">Level 2</option><option value="3">Level 3</option><option value="4">Level 4</option><option value="5">Level 5</option></select>
+    <select id="sort" aria-label="Sort"><option value="new">Newest saved</option><option value="stale">Needs practice</option><option value="most">Most practised</option><option value="diff">Easiest first</option></select>
+  </div>
+  <div class="chips" id="cats" role="group" aria-label="Category"></div>
+  <section class="grid" id="grid" aria-live="polite"></section>
+  <details id="setup">
+    <summary>Connect Instagram's share button</summary>
+    <p><b>Android (Chrome):</b> open this page, tap the menu, then <i>Install app</i>. In Instagram, tap the share arrow on a reel, then <i>Practice log</i>. It opens here with the reel ready to tag.</p>
+    <p><b>iPhone:</b> add this page to your Home Screen from Safari's share menu. Then install the <i>Save to practice log</i> Shortcut (steps in the README) and turn on <i>Show in Share Sheet</i>. In Instagram, tap share, then <i>More</i>, then the Shortcut.</p>
+    <p class="hint">Your log lives on this device. Use Backup below to move it between phones.</p>
+    <div class="actions"><button class="btn alt" id="exportBtn" type="button">Back up (download)</button><label class="btn alt" style="display:inline-flex;align-items:center">Restore<input type="file" id="importFile" accept="application/json" hidden></label></div>
+  </details>
+</main>
+
+<dialog id="dlg"><button class="x" id="closeDlg" aria-label="Close">×</button><form class="sheet" id="sheet" method="dialog"></form></dialog>
+<div class="toast" id="toast" hidden><span id="toastMsg"></span><button id="toastUndo" type="button">Undo</button></div>
+
+<script>
+{
+const KEY='plog.v1';
+const CATS=['Toprock','Godown','Footwork','Freeze','Power','Transition','Concept/Drill'];
+const STATUS={to_learn:'To learn',learning:'Learning',can_do:'Can do',in_rounds:'In rounds'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const DAY=864e5;
+let state={version:1,reels:[]};
+let catFilter='';
+
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.reels))state=s}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){toast('Could not save on this device')}}
+load();
+
+// Pull an Instagram reel/post link out of whatever was shared (url, text or title).
+function parseIG(str){
+  const m=String(str||'').match(/https?:\/\/(?:www\.)?instagram\.com\/(?:([A-Za-z0-9._]+)\/)?(reels?|p|tv)\/([A-Za-z0-9_-]+)/);
+  if(!m)return null;
+  const kind=m[2]==='p'?'p':'reel';
+  const creator=m[1]&&!['reel','reels','p','tv'].includes(m[1])?m[1]:'';
+  return {code:m[3],kind,creator,url:`https://www.instagram.com/${kind}/${m[3]}/`};
+}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const sessionsIn=(r,days)=>(r.sessions||[]).filter(s=>Date.now()-s.at<days*DAY).length;
+const lastAt=r=>(r.sessions||[]).reduce((a,s)=>Math.max(a,s.at),0);
+const ago=t=>{if(!t)return 'never';const d=Math.floor((Date.now()-t)/DAY);return d<1?'today':d===1?'yesterday':d+' days ago'};
+
+function streak(){
+  const days=new Set(state.reels.flatMap(r=>(r.sessions||[]).map(s=>new Date(s.at).toDateString())));
+  let n=0,d=new Date();
+  if(!days.has(d.toDateString()))d.setDate(d.getDate()-1);
+  while(days.has(d.toDateString())){n++;d.setDate(d.getDate()-1)}
+  return n;
+}
+
+function renderStats(){
+  const week=state.reels.reduce((a,r)=>a+sessionsIn(r,7),0);
+  const s=[[state.reels.length,'reels saved'],[week,'sessions this week'],[streak(),'day streak']];
+  $('stats').innerHTML=s.map(([v,l])=>`<div class="stat"><b>${v}</b><small>${l}</small></div>`).join('');
+}
+
+function renderChips(){
+  const counts={};state.reels.forEach(r=>counts[r.category]=(counts[r.category]||0)+1);
+  $('cats').innerHTML=[['','All',state.reels.length],...CATS.map(c=>[c,c,counts[c]||0])].filter(x=>x[0]===''||x[2])
+    .map(([v,l,n])=>`<button class="chip" type="button" data-cat="${esc(v)}" aria-pressed="${catFilter===v}">${esc(l)} ${n}</button>`).join('');
+}
+
+function visible(){
+  const q=$('q').value.trim().toLowerCase(),st=$('fStatus').value,df=$('fDiff').value;
+  let list=state.reels.filter(r=>(!catFilter||r.category===catFilter)&&(!st||r.status===st)&&(!df||String(r.difficulty)===df)
+    &&(!q||[r.title,r.creator,r.notes,r.category,...(r.moves||[])].join(' ').toLowerCase().includes(q)));
+  const k=$('sort').value;
+  const f={new:(a,b)=>b.createdAt-a.createdAt,stale:(a,b)=>(lastAt(a)||a.createdAt)-(lastAt(b)||b.createdAt),most:(a,b)=>(b.sessions||[]).length-(a.sessions||[]).length,diff:(a,b)=>(a.difficulty||0)-(b.difficulty||0)}[k];
+  return list.sort(f);
+}
+
+function render(){
+  renderStats();renderChips();
+  const list=visible();
+  if(!state.reels.length){
+    $('grid').innerHTML=`<div class="empty"><h2>Your square is empty</h2><p>Save the tutorials you find while scrolling, tag them by move, and come back when it's time to train.</p><ol><li>Set up the share button once (bottom of this page).</li><li>In Instagram, share a tutorial reel to this app.</li><li>Tag the move and level, then go back to scrolling.</li></ol></div>`;return;
+  }
+  if(!list.length){$('grid').innerHTML=`<div class="empty"><h2>Nothing matches</h2><p>Try a different search or clear the filters.</p></div>`;return}
+  $('grid').innerHTML=list.map(r=>`<button class="card" type="button" data-id="${esc(r.id)}">
+    <span class="tape">${esc(r.category||'Uncategorised')}</span>
+    <span class="status ${r.status==='to_learn'?'s-next':r.status==='in_rounds'?'s-got':''}">${esc(STATUS[r.status]||'To learn')}</span>
+    ${r.thumb&&/^data:image\//.test(r.thumb)?`<img class="thumb" alt="" src="${esc(r.thumb)}">`:''}
+    <h3>${esc(r.title||'Untitled reel')}</h3>
+    ${(r.moves||[]).length?`<span class="tags">${r.moves.map(m=>`<span class="tag">${esc(m)}</span>`).join('')}</span>`:''}
+    <span class="meta">${r.creator?`<span>@${esc(r.creator)}</span>`:''}<span class="dots" aria-label="Level ${r.difficulty||0}">${'●'.repeat(r.difficulty||0)}${'○'.repeat(5-(r.difficulty||0))}</span><span>${(r.sessions||[]).length?`${r.sessions.length} session${r.sessions.length>1?'s':''}, last ${ago(lastAt(r))}`:'Not practised yet'}</span></span>
+  </button>`).join('');
+}
+
+// ---------- edit / capture sheet ----------
+const dlg=$('dlg'),sheet=$('sheet');
+function segBtns(name,opts,cur){return `<div class="seg" data-seg="${name}">${opts.map(([v,l])=>`<button type="button" data-v="${esc(v)}" aria-pressed="${String(cur)===String(v)}">${esc(l)}</button>`).join('')}</div>`}
+
+function openEdit(r,isNew){
+  sheet.innerHTML=`<h2>${isNew?'Save this reel':'Edit reel'}</h2>
+    <label>What's the move?<input name="title" value="${esc(r.title)}" placeholder="e.g. 6-step, baby freeze, CC" required></label>
+    <div><label style="margin-bottom:4px">Category</label>${segBtns('category',CATS.map(c=>[c,c]),r.category)}</div>
+    <div class="row wide">
+      <div><label style="margin-bottom:4px">Level</label>${segBtns('difficulty',[1,2,3,4,5].map(n=>[n,n]),r.difficulty)}</div>
+      <div><label style="margin-bottom:4px">Status</label>${segBtns('status',Object.entries(STATUS),r.status)}</div>
+    </div>
+    <label>Tags (comma separated)<input name="moves" value="${esc((r.moves||[]).join(', '))}" placeholder="footwork, kick-out, drill"></label>
+    <div class="row"><label>Creator<input name="creator" value="${esc(r.creator)}" placeholder="handle"></label>
+    <label>Cover image (optional)<input name="thumb" type="file" accept="image/*"></label></div>
+    <label>Notes<textarea name="notes" rows="3" placeholder="Key cues, counts, what to watch for">${esc(r.notes)}</textarea></label>
+    <div class="actions"><button class="btn red" type="submit" value="save">${isNew?'Save to log':'Save changes'}</button>${isNew?'':'<button class="btn alt" type="button" id="delBtn">Delete</button>'}</div>`;
+  const draft={...r};
+  sheet.querySelectorAll('[data-seg]').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));const k=g.dataset.seg;draft[k]=k==='difficulty'?+b.dataset.v:b.dataset.v}));
+  sheet.thumb.addEventListener('change',async()=>{const f=sheet.thumb.files[0];if(f)draft.thumb=await shrink(f)});
+  const del=$('delBtn');if(del)del.onclick=()=>{remove(r.id);dlg.close()};
+  sheet.onsubmit=e=>{e.preventDefault();
+    Object.assign(draft,{title:sheet.title.value.trim(),creator:sheet.creator.value.trim().replace(/^@/,''),notes:sheet.notes.value.trim(),
+      moves:sheet.moves.value.split(',').map(s=>s.trim()).filter(Boolean),updatedAt:Date.now()});
+    const i=state.reels.findIndex(x=>x.id===draft.id);
+    if(i<0)state.reels.unshift(draft);else state.reels[i]=draft;
+    save();render();dlg.close();toast(isNew?'Saved. Back to scrolling.':'Saved');
+  };
+  dlg.showModal();if(isNew)setTimeout(()=>sheet.title.focus(),50);
+}
+
+function openDetail(r){
+  const sessions=(r.sessions||[]).slice().sort((a,b)=>b.at-a.at);
+  sheet.innerHTML=`<h2>${esc(r.title||'Untitled reel')}</h2>
+    <span class="meta"><span>${esc(r.category||'Uncategorised')}</span><span>Level ${r.difficulty||'?'}</span><span>${esc(STATUS[r.status]||'To learn')}</span>${r.creator?`<span>@${esc(r.creator)}</span>`:''}</span>
+    <iframe class="embed" loading="lazy" src="https://www.instagram.com/${r.kind==='p'?'p':'reel'}/${encodeURIComponent(r.code)}/embed/" title="Instagram reel" allowfullscreen></iframe>
+    ${r.notes?`<p style="margin:0;white-space:pre-wrap">${esc(r.notes)}</p>`:''}
+    <div class="actions">
+      <button class="btn red" type="button" id="logBtn">Log practice</button>
+      <a class="btn alt" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(r.url)}" target="_blank" rel="noopener">Open in Instagram</a>
+      <button class="btn alt" type="button" id="editBtn">Edit</button>
+    </div>
+    <div id="logForm" hidden class="row"><label>Minutes<input name="mins" type="number" min="1" inputmode="numeric" value="15"></label><label>How did it go?<input name="snote" placeholder="Landed 3 of 10"></label><button class="btn" type="button" id="logSave" style="align-self:end">Add session</button></div>
+    <h3 style="font-size:18px">Sessions (${sessions.length})</h3>
+    <ul class="log">${sessions.length?sessions.map(s=>`<li>${new Date(s.at).toLocaleDateString(undefined,{month:'short',day:'numeric'})} · ${s.mins||'?'} min${s.note?' · '+esc(s.note):''}</li>`).join(''):'<li>Not practised yet.</li>'}</ul>`;
+  $('editBtn').onclick=()=>openEdit(r,false);
+  $('logBtn').onclick=()=>{$('logForm').hidden=false;sheet.mins.focus()};
+  $('logSave').onclick=()=>{r.sessions=[...(r.sessions||[]),{at:Date.now(),mins:+sheet.mins.value||0,note:sheet.snote.value.trim()}];
+    if(!r.status||r.status==='to_learn')r.status='learning';r.updatedAt=Date.now();save();render();openDetail(r);toast('Session logged')};
+  sheet.onsubmit=e=>e.preventDefault();
+  dlg.showModal();
+}
+
+function capture(str){
+  const p=parseIG(str);
+  if(!p){toast("That doesn't look like an Instagram reel link");return false}
+  const dup=state.reels.find(r=>r.code===p.code);
+  if(dup){toast('Already in your log');openDetail(dup);return true}
+  openEdit({id:uid(),code:p.code,kind:p.kind,url:p.url,creator:p.creator,title:'',category:'Footwork',difficulty:2,status:'to_learn',moves:[],notes:'',sessions:[],createdAt:Date.now(),updatedAt:Date.now()},true);
+  return true;
+}
+
+let undoFn=null,toastT;
+function toast(msg,undo){$('toastMsg').textContent=msg;undoFn=undo||null;$('toastUndo').hidden=!undo;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,undo?6000:2500)}
+function remove(id){const i=state.reels.findIndex(r=>r.id===id);if(i<0)return;const [r]=state.reels.splice(i,1);save();render();
+  toast('Reel deleted',()=>{state.reels.splice(i,0,r);save();render()})}
+
+function shrink(file){return new Promise(res=>{const img=new Image();img.onload=()=>{const w=320,h=Math.round(img.height*w/img.width);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(img.src);res(c.toDataURL('image/jpeg',.72))};img.onerror=()=>res('');img.src=URL.createObjectURL(file)})}
+
+// ---------- wiring ----------
+Object.entries(STATUS).forEach(([k,v])=>$('fStatus').insertAdjacentHTML('beforeend',`<option value="${k}">${v}</option>`));
+['q','fStatus','fDiff','sort'].forEach(id=>$(id).addEventListener('input',render));
+$('cats').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){catFilter=b.dataset.cat;render()}});
+$('grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(c){const r=state.reels.find(x=>x.id===c.dataset.id);if(r)openDetail(r)}});
+$('addForm').addEventListener('submit',e=>{e.preventDefault();if(capture($('addUrl').value))$('addUrl').value=''});
+$('closeDlg').onclick=()=>dlg.close();
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+$('toastUndo').onclick=()=>{if(undoFn)undoFn();$('toast').hidden=true};
+$('exportBtn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,1)],{type:'application/json'}));a.download='practice-log-'+new Date().toLocaleDateString('en-CA')+'.json';a.click()};
+$('importFile').onchange=async e=>{try{const s=JSON.parse(await e.target.files[0].text());if(!Array.isArray(s.reels))throw 0;
+  const have=new Set(state.reels.map(r=>r.code));const add=s.reels.filter(r=>r&&r.code&&!have.has(r.code));state.reels.push(...add);save();render();toast(`Restored ${add.length} reels`)}catch(_){toast('That file is not a practice log backup')}};
+
+render();
+// Share target (Android) and iOS Shortcut both land here as ?url= / ?text= / ?title=
+const qs=new URLSearchParams(location.search);
+const shared=[qs.get('url'),qs.get('text'),qs.get('title')].filter(Boolean).join(' ');
+if(shared){history.replaceState(null,'',location.pathname);capture(shared)}
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
